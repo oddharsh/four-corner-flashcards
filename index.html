@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- Four-Corner Flashcards — entire app in one file. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four-Corner Flashcards</title>
+
+  <style>
+    /* === page === */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      font-family: -apple-system, system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* === card === */
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+    }
+
+    /* === character === */
+    .character {
+      font-family: "Songti TC", "Source Han Serif TC", serif;
+      font-size: 8rem;
+      color: #7ec699;
+      margin: 0 0 24px;
+      line-height: 1;
+    }
+
+    /* === answer area (hidden by default via the .hidden class) === */
+    .info {
+      text-align: left;
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 16px 0;
+      border-top: 1px solid #2a2a2a;
+      margin-bottom: 16px;
+    }
+    .info p {
+      margin: 6px 0;
+    }
+    .label {
+      color: #6a6a6a;
+      display: inline-block;
+      width: 110px;       /* line up the values */
+    }
+    .hidden {
+      display: none;       /* this class hides whatever it's applied to */
+    }
+
+    /* === buttons === */
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 20px;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 4px;
+    }
+    button:hover {
+      border-color: #7ec699;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <!-- The character — replaced by JS once data loads -->
+    <p class="character" id="char">…</p>
+
+    <!-- The answer area — starts hidden -->
+    <div class="info hidden" id="info">
+      <p><span class="label">Four-corner:</span> <span id="fc"></span></p>
+      <p><span class="label">Pinyin:</span>      <span id="py"></span></p>
+      <p><span class="label">Definition:</span>  <span id="def"></span></p>
+    </div>
+
+    <!-- Buttons -->
+    <button id="showBtn">Show Answer</button>
+    <button id="nextBtn">Next Card</button>
+  </div>
+
+  <script>
+    // We'll store the loaded dictionary here so all functions can see it.
+    let data = {};
+
+    // Load data.json once at startup, then show the first card.
+    fetch('data.json')
+      .then(response => response.json())
+      .then(loadedData => {
+        data = loadedData;
+        nextCard();
+      });
+
+    // Pick a random character and update the page.
+    function nextCard() {
+      const keys = Object.keys(data);
+      const key = keys[Math.floor(Math.random() * keys.length)];
+      const codepoint = parseInt(key.slice(2), 16);
+      const character = String.fromCodePoint(codepoint);
+
+      // Update the visible character.
+      document.getElementById('char').textContent = character;
+
+      // Fill in the answer fields (still hidden).
+      document.getElementById('fc').textContent  = data[key].kFourCornerCode;
+      document.getElementById('py').textContent  = data[key].kMandarin;
+      document.getElementById('def').textContent = data[key].kDefinition;
+
+      // Hide the answer area (in case it was visible from the previous card).
+      document.getElementById('info').classList.add('hidden');
+    }
+
+    // Reveal the answer area.
+    function showAnswer() {
+      document.getElementById('info').classList.remove('hidden');
+    }
+
+    // Hook up the buttons.
+    document.getElementById('showBtn').addEventListener('click', showAnswer);
+    document.getElementById('nextBtn').addEventListener('click', nextCard);
+  </script>
+</body>
+</html>

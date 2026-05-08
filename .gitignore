@@ -1,0 +1,2 @@
+# macOS clutter that we don't want in the repo.
+.DS_Store
